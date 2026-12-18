@@ -57,15 +57,8 @@ function encrypt(msg, freqs, scalar = 1, version) {
                                                 // console.log('else')
                             if(flip) encrypted.push(0)
                             else encrypted.push(Math.floor(Math.random()*128))
-
-                            // encrypted.push(Math.floor(Math.random()*128))
                     }
                 }
-                
-                    // for(let j = 0; j < scalar*freqs[w].length || j < (scalar * freqs[w]); j++){
-                    //         if(flip) encrypted.push(0)
-                    //         else encrypted.push(Math.floor(Math.random()*128))
-                    // }
             }
             flip = false
         }
@@ -97,8 +90,8 @@ console.log('matchy', backwards.length == arrMicro.length)
 const decrypted = Bas.decrypt(arrMicro, [freq1, freq2])
 console.log(decrypted)
     
-const one = encrypt('test11', ['nero', 'mosk'])
-const two = encrypt('test11', [4, 'mosk'])
+const one = encrypt('test11', ['nero', 'mosk'], 1)
+const two = encrypt('test11', [4, 'mosk'],1,)
 
 
 console.log(one.length)

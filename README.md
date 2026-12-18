@@ -11,6 +11,7 @@ encrypted   : [1,5,42,5,1,45,5,15,76,5,1,55,56,61,5,526,5,7,1,65,1,5,65,6,1, etc
 
 ## features
 pad scalars: scale the padding array by a scalar to use more space and create better security
+threshold: pass the length of password and message length to additional participants to retract a password
 
 ### example
 
@@ -41,6 +42,49 @@ const { Bas } = require('../')
     console.log(decrypted3)
 })()
 ```
+
+### example: interactive threshold
+
+the basic premise is that the length of passwords and prior passwords are used to have messages undone, then redone with partial passwords, where certain signature windows align. kinda like crispr passwords, except part of the password is an input js function to repurpose and spread your original passwords to blank spaces.
+
+```
+const { Bas } = require('../')
+
+const memPassFuncRev = (_) => {
+  return [_[0].split("").reverse().join(""), _[1]]
+}
+
+;(async () => {
+    const pass1 = 'nero'
+    const pass2 = 'mosk'
+    
+    const message = 'swerve'
+    const version = 1 // backward compatability
+    
+    const scalar = 1
+    
+    const arr = Bas.encrypt(message, [pass1, pass2], scalar)
+    const two = Bas.encrypt('swerve', [pass1.length, 'mosk'],1)
+    let count = 0;
+    
+    for(let i = 0; i < arr.length; i++) {
+        if(arr[i] == two[i]){ // i can do probabilities
+            count ++
+        }
+    }
+
+    if(count >= msg.length){
+        const three = Bas.encrypt('swerve', [memPassFuncRev(['nero'])[0], 'mosk'], 1) // (and back to the middle of hyperlocal nowhere)
+        console.log('new pass')
+        const decThree = Bas.decrypt(three, [memPassFuncRev(['nero'])[0], 'mosk'], 1)
+        console.log(decThree  ==  message) // true
+    } else {
+        console.log('do not align')
+    }
+})()
+    
+```
+
 #### scalr of 1
 ```
 this is a password
