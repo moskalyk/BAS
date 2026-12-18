@@ -1,11 +1,12 @@
 // [first @ A, second, third, fourth] -> sig and array of lengths (hints) (prune)
 // length [second @ B, 6, fourth @ d] -> partial match -> repurpose replace with custom function
+const { Bas, memUsage } = require('../')
 
 // connected users
 const enc = new TextEncoder()
 const dec = new TextDecoder()
 
-function decrypt(msg, freqs, scalar = 1, timeout=1000) {
+function decrypt(msg, freqs, scalar = 1, version, timeout=1000) {
     let msgArr = []
     
     let g = 0;
@@ -15,15 +16,15 @@ function decrypt(msg, freqs, scalar = 1, timeout=1000) {
 
         for(let w = 0; w < freqs.length; w++){
             for(let i = 0; i < scalar*freqs[w].length; i++){
-                // if(i%freqs.length){
-                //     for(let j = 0; j < scalar*freqs[i%freqs.length][i]; j++){
-                //         f++
-                //     }
-                // } else {
+                if(i%freqs.length){
+                    for(let j = 0; j < scalar*freqs[i%freqs.length][i] || version != 1 && j < scalar*freqs[i%freqs.length][i].charCodeAt(0); j++){
+                        f++
+                    }
+                } else {
                     for(let j = 0; j < scalar*freqs[w].length; j++){
                         f++
                     }
-                // }
+                }
             }
         }
         g++
@@ -34,7 +35,7 @@ function decrypt(msg, freqs, scalar = 1, timeout=1000) {
 }
 
 
-function encrypt(msg, freqs, scalar = 1) {
+function encrypt(msg, freqs, scalar = 1, version) {
     let encrypted = []
     const rawEnc = enc.encode(msg)
     
@@ -47,10 +48,24 @@ function encrypt(msg, freqs, scalar = 1) {
             } 
 
             for(let i = 0; (typeof freqs[w] == 'number' ? i < scalar * freqs[w] : i < scalar*freqs[w].length) ; i++){ // size of password*2
+                if(i%freqs.length){
+                    for(let j = 0; j < scalar*freqs[i%freqs.length][i] || version != 1 && j < scalar*freqs[i%freqs.length][i].charCodeAt(0); j++){
+                            encrypted.push(Math.floor(Math.random()*128))
+                    }
+                }else {
                     for(let j = 0; j < scalar*freqs[w].length || j < (scalar * freqs[w]); j++){
+                                                // console.log('else')
                             if(flip) encrypted.push(0)
                             else encrypted.push(Math.floor(Math.random()*128))
+
+                            // encrypted.push(Math.floor(Math.random()*128))
                     }
+                }
+                
+                    // for(let j = 0; j < scalar*freqs[w].length || j < (scalar * freqs[w]); j++){
+                    //         if(flip) encrypted.push(0)
+                    //         else encrypted.push(Math.floor(Math.random()*128))
+                    // }
             }
             flip = false
         }
@@ -66,6 +81,22 @@ const memPassFuncRev = (_) => {
 
 const msg = 'test11'
 
+    const freq1 = 'rnft.life'
+    const freq12 = '0n0t0l0f'
+    const freq2 = 'mys8p3rp@ssw0rd'
+    const freq22 = '0y08030p0s0w0r0'
+    
+const backwards = encrypt('test11', [freq1, freq2], 1, 1)
+console.log('backlength', backwards.length)
+console.log('backwards', 'test11' == decrypt(backwards,[freq1, freq2], 1, 1))
+
+
+const arrMicro = Bas.encrypt(msg, [freq1, freq2])
+console.log('matchy', backwards.length == arrMicro.length)
+
+const decrypted = Bas.decrypt(arrMicro, [freq1, freq2])
+console.log(decrypted)
+    
 const one = encrypt('test11', ['nero', 'mosk'])
 const two = encrypt('test11', [4, 'mosk'])
 
