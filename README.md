@@ -10,8 +10,9 @@ text encoded: ......
 encrypted   : [1,5,42,5,1,45,5,15,76,5,1,55,56,61,5,526,5,7,1,65,1,5,65,6,1, etc.]
 
 ## features
-pad scalars: scale the padding array by a scalar to use more space and create better security
-threshold: pass the length of password and message length to additional participants to retract a password
+- pad scalars: scale the padding array by a scalar to use more space and create better security
+- threshold: pass the length of password and message length to additional participants to retract a password
+- steganography: [example to](./example/steganography) parse an image and recover a bas signature from clicking on parts of the image [like a password](https://github.com/moskalyk/vfaas-non-fungible--password), to later be computed by a single password versus using 2 at once
 
 ### example
 
